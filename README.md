@@ -16,13 +16,17 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 - **Shaded region (Algorithm 2)**: performs population-wide exploration using global-mean offset vectors, Adam-inspired moment updates, adaptive dimension-wise candidate selection, and greedy acceptance.
 - **Cell elongation and segmented Lévy flight (Algorithm 3)**: uses a sigmoid probability schedule to transition between curvature-guided elongation and segmented Mantegna Lévy flights.
 
+## Research Poster
+
+<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
+
 ## Repository Layout
 
 Folders marked `(local only)` are ignored by `.gitignore` and are neither redistributed nor committed.
 
 ```text
 ALDPGA/
-├── README.md, README_CN.md, CITATION.cff, LICENSE, THIRD_PARTY_NOTICES.md, .gitignore
+├── README.md, README_CN.md, ALDPGA.png, CITATION.cff, LICENSE, THIRD_PARTY_NOTICES.md, .gitignore
 ├── setup.m, demo.m
 ├── algorithms/
 │   ├── ALDPGA.m, initialization.m            # Core optimizer & clean-room initialization

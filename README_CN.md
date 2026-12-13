@@ -16,13 +16,17 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 - **阴影区（Algorithm 2）**：基于全局种群均值偏移方向与 Adam 矩估计更新引导点，配合自适应逐维候选选择与贪心接受机制强化全局探索。
 - **细胞伸长与分段 Lévy 飞行阶段（Algorithm 3）**：通过 Sigmoid 概率函数在曲率引导的细胞伸长与分段 Mantegna Lévy 飞行之间动态切换。
 
+## 研究海报
+
+<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
+
 ## 仓库结构
 
 标为`（仅本地）`的目录与文件已纳入 `.gitignore`，本仓库不直接再分发，也不会提交入库。
 
 ```text
 ALDPGA/
-├── README.md、README_CN.md、CITATION.cff、LICENSE、THIRD_PARTY_NOTICES.md、.gitignore
+├── README.md、README_CN.md、ALDPGA.png、CITATION.cff、LICENSE、THIRD_PARTY_NOTICES.md、.gitignore
 ├── setup.m、demo.m
 ├── algorithms/
 │   ├── ALDPGA.m、initialization.m            # 核心主函数与独立初始化函数
