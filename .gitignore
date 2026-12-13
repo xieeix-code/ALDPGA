@@ -1,0 +1,20 @@
+# MATLAB artifacts and editor backups
+*.mat
+*.fig
+*.asv
+*.m~
+*.mexw64
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+
+# Runtime outputs and logs
+outputs/
+*.log
+*.tmp
+
+# OS and shortcut files
+*.lnk
+desktop.ini
+Thumbs.db
+.DS_Store

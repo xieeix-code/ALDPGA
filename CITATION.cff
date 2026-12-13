@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the software and the associated Symmetry article."
+type: software
+title: "ALDPGA: Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control"
+authors:
+  - family-names: Xie
+    given-names: Yuhang
+repository-code: "https://github.com/xieeix-code/ALDPGA"
+url: "https://github.com/xieeix-code/ALDPGA"
+license: MIT
+preferred-citation:
+  type: article
+  title: "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control"
+  authors:
+    - family-names: Xie
+      given-names: Yuhang
+    - family-names: Li
+      given-names: Wei
+    - family-names: Qin
+      given-names: Bin
+    - family-names: Gao
+      given-names: Shang
+  journal: "Symmetry"
+  volume: 18
+  issue: 1
+  start: 64
+  year: 2026
+  doi: "10.3390/sym18010064"
+  url: "https://www.mdpi.com/2073-8994/18/1/64"
