@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README_CN.md)
 
-**ALDPGA（Adam–Lévy 动态植物生长算法，Adam–Lévy Dynamic Plant Growth Algorithm）** 的官方 MATLAB 实现，对应发表于 *Symmetry* 的论文：
+**ALDPGA（Adam–Lévy 动态植物生长算法，Adam–Lévy Dynamic Plant Growth Algorithm）** 的官方 MATLAB 实现与论文复现包，对应发表于 *Symmetry* 的论文：
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
@@ -16,55 +16,98 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 - **阴影区（Algorithm 2）**：基于全局种群均值偏移方向与 Adam 矩估计更新引导点，配合自适应逐维候选选择与贪心接受机制强化全局探索。
 - **细胞伸长与分段 Lévy 飞行阶段（Algorithm 3）**：通过 Sigmoid 概率函数在曲率引导的细胞伸长与分段 Mantegna Lévy 飞行之间动态切换。
 
-## 仓库结构（第一阶段）
+## 仓库结构
+
+标为`（仅本地）`的目录与文件已纳入 `.gitignore`，本仓库不直接再分发，也不会提交入库。
 
 ```text
 ALDPGA/
+├── README.md、README_CN.md、CITATION.cff、LICENSE、THIRD_PARTY_NOTICES.md、.gitignore
+├── setup.m、demo.m
 ├── algorithms/
-│   ├── ALDPGA.m               # 公开版核心主函数（严格保持原数值逻辑）
-│   └── initialization.m       # 独立实现的均匀盒约束初始化函数
-├── tests/
-│   └── verify_aldpga.m        # 批处理与交互式共用的验收脚本
-├── setup.m                    # 将 algorithms/ 加入 MATLAB 路径
-├── demo.m                     # 10 维平移球面函数最小可运行示例
-├── README.md                  # 英文主说明文档
-├── README_CN.md               # 中文说明文档
-├── CITATION.cff               # 软件与论文引用元数据
-├── LICENSE                    # MIT 许可证（自有代码署名 Yuhang Xie）
-├── THIRD_PARTY_NOTICES.md     # 来源边界与第三方依赖说明
-└── .gitignore                 # 忽略 outputs/、MAT/FIG 与 MEX 编译产物
+│   ├── ALDPGA.m、initialization.m            # 核心主函数与独立初始化函数
+│   └── baselines/
+│       ├── README.md                         # 9 个基线的论文 DOI、来源与许可状态
+│       ├── register_baselines.m              # 本地外部基线注册工具
+│       ├── validate_baselines.m              # 标量与行向量双边界契约校验
+│       └── external/                         # （仅本地）第三方基线 .m 实现
+├── benchmarks/
+│   ├── CEC_SETUP.md                          # P. N. Suganthan 官方获取与本地修补指南
+│   ├── cec_input_manifest.csv                # 547 个存档 input_data TXT 的 SHA-256 清单
+│   ├── cec_reference_values.csv              # 180 项固定输入数值回归参考值
+│   ├── cec_build_helper.m、cec_validate_helper.m
+│   ├── CEC2017/                              # CEC17_D{10,30,50,100}.m、build_mex.m、validate_cec2017.m
+│   ├── CEC2020/                              # CEC20_D{10,30,50,100}.m、build_mex.m、validate_cec2020.m
+│   ├── CEC2022/                              # CEC22_D{10,20}.m、build_mex.m、validate_cec2022.m
+│   └── engineering/                          # engineering_problems.m（8 题统一接口）、evaluate_engineering_constraints.m
+├── experiments/
+│   ├── comparison/                           # run_cec2017.m、run_cec2020.m、run_cec2022.m、run_cec_suite.m
+│   ├── engineering/                          # run_engineering.m（默认运行论文 3 题 [1, 3, 8]）
+│   └── statistics/
+│       ├── wilcoxon_friedman/                # run_wilcoxon_friedman.m（纯 CSV）
+│       └── order_of_magnitude/               # run_order_of_magnitude.m（纯 CSV ++/+/--/-）
+├── analysis/                                 # plot_boxplot.m、plot_engineering_results.m、export_latex_table.m
+├── results/summary/
+│   ├── cec/                                  # 5 组 × 4 指标共 20 张 CSV + manifest.csv
+│   ├── engineering/                          # 3 道论文工程题重建表 + engineering_mean_ranks.csv
+│   └── statistics/                           # Wilcoxon/Friedman/数量级参考 CSV + data_corrections.md
+├── tests/                                    # verify_aldpga.m、verify_stage2_stats.m、verify_engineering.m、verify_cec_and_baselines.m
+└── outputs/                                  # （仅本地）运行日志、重跑 CSV 与临时编译文件
 ```
 
 ## 运行环境与依赖
 
-- **MATLAB**：已在 Windows（`PCWIN64`）下的 MATLAB R2025b Update 5（`25.2.0.3177638`）实测通过。
-- **Statistics and Machine Learning Toolbox**：局部函数 `levy` 中的 `random('Normal', ...)`（当前 [algorithms/ALDPGA.m](algorithms/ALDPGA.m) 第 506–507 行；原公开提交 `059b945` 第 497–498 行）依赖该工具箱。
+- **MATLAB**：已在 Windows（`PCWIN64`）下的 **MATLAB R2025b Update 5**（`25.2.0.3177638`）实测通过。
+- **Statistics and Machine Learning Toolbox**（必需）：
+  - `algorithms/ALDPGA.m` 第 506–507 行（原公开提交 `059b945` 第 497–498 行）局部函数 `levy` 中的 `random('Normal', ...)`；
+  - `run_wilcoxon_friedman.m` 中的 `signrank`、`tiedrank`、`friedman`、`multcompare`，以及 `analysis/plot_boxplot.m` 中的 `boxplot`。
+- **Parallel Computing Toolbox**（可选）：仅在传入 `'UseParallel', true` 时需要；入口会复用而非关闭调用者已有的并行池。
+- **Deep Learning Toolbox**（可选）：仅在运行外部未修改版 `RIME.m`（调用 `normr()`）时需要。
+- **本地第三方依赖（不随仓库再分发）**：
+  - **9 个基线算法**（`PGA`、`GA`、`PSO`、`DE`、`GWO`、`VO`、`TOC`、`SAO`、`RIME`）：详见 [algorithms/baselines/README.md](algorithms/baselines/README.md)。
+  - **CEC 2017/2020/2022 C++ 源码与 547 个 `input_data/*.txt`（53.59 MiB）**：详见 [benchmarks/CEC_SETUP.md](benchmarks/CEC_SETUP.md)。
 
-### 实测环境与验证状态
+## 快速开始（零外部依赖，开箱即跑）
 
-- **MATLAB R2025b Update 5 交互式会话（`PCWIN64`）**：**通过**（`tests/verify_aldpga.m` 全部断言通过；`demo.m` 耗时 `0.0402 s`，`Fbest = 1.00000000004` 且重算差值为 `0`；独立 `initialization.m` 在标量与行向量边界下均与原 KOA 实现逐位一致且随机流状态一致；提交 `1e7e9bb` 与 `e43de23` 在 `rng(42, 'twister')` 下的 `Fbest`、`Xbest`、`CNVG` 及结束随机流状态完全一致）。
-- **本机批处理模式（`matlab -batch`）**：在 MATLAB 启动阶段超时，未进入 `tests/verify_aldpga.m`（状态：**批处理未运行**）。
-
-## 快速开始
-
-在 MATLAB 中切换到仓库根目录后依次运行：
+以下命令在干净克隆的仓库根目录即可直接运行，无需任何外部基线源码或 CEC 数据：
 
 ```matlab
+% 1. 配置仓库路径
 setup
+
+% 2. 运行第一阶段最小独立示例（10D 平移球面函数，rng(42,'twister')）
 demo
-```
 
-运行完整第一阶段验收脚本（日志输出至 `outputs/verify_aldpga_log.txt`，已由 `.gitignore` 忽略）：
+% 3. 运行纯 CSV 统计分析，直接复现论文统计检验表
+wf  = run_wilcoxon_friedman();
+oom = run_order_of_magnitude('cec2017_100d');
 
-```matlab
+% 4. 在论文 3 道工程题上独立运行 ALDPGA（快速烟雾参数）
+eng = run_engineering('NumRuns', 2, 'PopSize', 10, 'MaxIter', 10);
+
+% 5. 运行全部 4 套验收测试（日志写入 outputs/）
 run(fullfile('tests', 'verify_aldpga.m'))
+run(fullfile('tests', 'verify_stage2_stats.m'))
+run(fullfile('tests', 'verify_engineering.m'))
+run(fullfile('tests', 'verify_cec_and_baselines.m'))
 ```
 
-### 最小验收输入配置
+### 完整 CEC 与多算法对比本地配置
 
-`demo.m` 与 `tests/verify_aldpga.m` 均固定随机种子 `rng(42, 'twister')`，测试目标函数 $f(x) = 1 + \sum_{i=1}^{10} x_i^2$，参数为种群规模 `N = 30`、维度 `dim = 10`、迭代次数 `T = 50`、边界 `[-5, 5]`。
+1. 按 [benchmarks/CEC_SETUP.md](benchmarks/CEC_SETUP.md) 将官方 `cec*_func.cpp` 与 `input_data/` 放入 `benchmarks/CEC2017/`、`CEC2020/`、`CEC2022/`，按年份路径编译（例如 `run(fullfile('benchmarks', 'CEC2017', 'build_mex.m'))`，不要直接调用裸命令 `build_mex`），并执行 `validate_cec2017()`、`validate_cec2020()`、`validate_cec2022()`。
+2. 按 [algorithms/baselines/README.md](algorithms/baselines/README.md) 将本地基线 `.m` 放入 `algorithms/baselines/external/`，执行 `register_baselines()` 与 `validate_baselines()`。
+3. 按论文配置（`PopSize = 30`、`MaxIter = 3000`、`NumRuns = 30`、`rng(m, 'twister')`）运行：
+   ```matlab
+   res17 = run_cec2017('Dim', 100, 'Mode', 'comparison');
+   res20 = run_cec2020('Dim', 100, 'Mode', 'comparison');
+   res22 = run_cec2022('Dim', 20,  'Mode', 'comparison');
+   resEng = run_engineering('Problems', [1, 3, 8], 'Algorithms', ...
+       {'GWO','TOC','PSO','GA','DE','RIME','SAO','VO','PGA','ALDPGA'});
+   ```
 
-## 主函数接口与输出位置
+所有运行日志、LaTeX 导出表及重跑结果统一写入 `outputs/`（已由 `.gitignore` 忽略）。`analysis/plot_boxplot.m` 与 `analysis/plot_engineering_results.m` 需要完整运行或本地存档 MAT 中的逐次最终值与逐代收敛曲线，汇总 CSV 仅包含聚合统计量。
+
+## 主函数接口
 
 ```matlab
 [Fbest, Xbest, CNVG] = ALDPGA(N, T, lb, ub, dim, fobj)
@@ -81,22 +124,25 @@ run(fullfile('tests', 'verify_aldpga.m'))
 | `Xbest` | 最优解向量（`1 × dim`） |
 | `CNVG` | 逐代最优收敛曲线（`1 × T`） |
 
-所有本地运行日志与临时输出统一写入 `outputs/` 目录（本地自动创建，不纳入 Git 跟踪）。
+## 复现进度与实测验证矩阵
 
-## 复现材料发布进度
+| 模块范围 | 验证方式 | 实测环境与结论 |
+|---|---|---|
+| 核心 `ALDPGA` 与 `initialization` | 交互式单测、原 KOA 对照、`1e7e9bb` vs `e43de23` 逐位对照 | **通过**（Windows `PCWIN64`，MATLAB R2025b Update 5；本机 `matlab -batch` 启动超时，标记为批处理未运行） |
+| CEC 汇总表（5 组 20 张 CSV，3,600 个值） | 对照存档 30 次 MAT 重算 + 纯 CSV 回归 | **通过**（`0` 失败，`maxRel = 4.827e-15`；未完整重跑 3,000 代实验） |
+| 工程汇总表与接口（3 道论文题，220 个值） | 从存档 30 次 MAT 重建 + 900 次目标值反算 | **通过**（论文三位小数 220/220 吻合；修正弹簧 DE 均值错值并设负例拦截，详见 [data_corrections.md](results/summary/statistics/data_corrections.md)） |
+| 统计检验（Wilcoxon、Holm/FDR、Friedman、事后比较、数量级） | 纯 CSV 复现 + 对照存档 MAT（`ALDPGA vs VO`） | **通过**（$n = 29$，Friedman $p = 3.016 \times 10^{-25}$，与定稿表格一致） |
+| CEC 接口、547 文件清单与 180 项固定输入参考 | SHA-256 核验、切目录 MEX 重载、固定输入回归、空/缺依赖与烟雾测试 | Windows `PCWIN64`（存档 `mexw64`）**通过**；**Linux/macOS 未测试** |
+| 消融实验 | 变体映射与两套表格核查 | **暂留本地**（核清前不公开） |
 
-- **第一阶段（当前）**：核心 `ALDPGA.m`（保留原数值逻辑）、独立 `initialization.m`、`setup.m`、`demo.m`、验收脚本、中英文文档、引用与许可文件。
-- **第二阶段（计划中）**：CEC2017/2020/2022 主实验、9 个对比算法、统计检验（Wilcoxon/Friedman 与数量级对比）、3 个工程优化问题及轻量汇总 CSV。
-- **消融实验**：当前暂留本地，待核清变体映射与两套表格差异后再决定公开范围。
+## 已知数值说明与数据修正
 
-## 已知数值说明（按公开版原样保留）
-
-为忠实归档论文对应版本（`059b945`），第一阶段保留原可执行数值逻辑，以下两项边界行为仅作记录，暂未修改：
-
-1. **曲率计算中的零分母风险**：`algorithms/ALDPGA.m` 第 139 行（公开版 `059b945` 第 111 行）计算 `mean(fitness_s)/Fbest + epsilon`。当 `Fbest == 0` 时，除法在加 `epsilon` 之前执行，会使 `Curvaure` 产生 `NaN`/`Inf`（恒零目标函数实测 5/5 代 `Curvaure` 均为 `NaN`，因边界截断与贪心选择，`Fbest`/`Xbest`/`CNVG` 表面仍保持有限）。
-2. **`levy` 调用前的 `beta` 变量复用**：`beta` 初始按维度设为 `1.5`、`1.7` 或 `1.9`，但光照区有丝分裂分支（第 236 行；公开版第 215 行）和细胞伸长分支（第 408 行；公开版第 397 行）会将其覆写为 $\pm 1$。第 380 行（公开版第 368 行）传入三个实参调用 `levy(N, dim, beta)`，`nargin < 3` 不成立，不会使用默认值 `1.2`；当传入 $\beta = -1$ 时，`gamma(0)` 会导致 `sigma_u = NaN` 且 `Step` 出现非有限值（最小 50 代插桩实测 26 次 `levy` 调用中有 20 次传入 `-1` 并产生 `NaN`，同时 `CNVG` 仍保持有限）。
-
-若后续修正上述数值逻辑，将单独标记版本号并与当前归档基线做对照测试。
+1. **第一阶段公开版 `ALDPGA.m` 保留的两项边界行为**（严格保持与提交 `059b945` 一致）：
+   - **曲率零分母**（`algorithms/ALDPGA.m` 第 139 行；`059b945` 第 111 行）：`mean(fitness_s)/Fbest + epsilon` 在加 `epsilon` 前执行除法；恒零目标函数实测 5/5 代 `Curvaure` 为 `NaN`，因边界截断与贪心选择，`Fbest`/`Xbest`/`CNVG` 表面仍有限。
+   - **`levy` 前的 `beta` 复用**（第 236、408、380 行；`059b945` 第 215、397、368 行）：有丝分裂/伸长分支将 `beta` 覆写为 $\pm 1$；调用 `levy(N, dim, beta)` 传入 3 实参，`nargin < 3` 不成立，传入 `-1` 时 `gamma(0)` 导致 `sigma_u = NaN` 与非有限 `Step`（50 代插桩实测 26 次调用中 20 次触发 `NaN`，`CNVG` 表面仍有限）。
+2. **工程题说明**：
+   - **弹簧（第 1 题）**：存档 300 次运行在惩罚系数 $10^6$（`paper_1e6`）下 300/300 匹配，历史 $10^3$（`legacy_1e3`）仅匹配 132/300。原中间表 DE 均值错值 `0.012765288`（高于最差值 `0.012665839791039494`）已修正为完整双精度 `0.012665287736626733`，详见 [data_corrections.md](results/summary/statistics/data_corrections.md)。
+   - **三杆桁架（第 3 题）**：存档 300 个最终解全部可行，在 `archive_1e101`（$10^{101}$）与 `unified_1e6`（$10^6$）下均 300/300 匹配；两套配置均可选。保留原计算顺序 `sqrt(2)*x1^2`（改写为 `sqrt(2)*x1*x1` 会在 89/300 个存档解上引入最大 $4.441 \times 10^{-16}$ 的正残差，在 $10^{101}$ 惩罚下放大至 $1.972 \times 10^{70}$）。
 
 ## 引用方式
 
@@ -118,4 +164,4 @@ run(fullfile('tests', 'verify_aldpga.m'))
 
 ## 许可协议
 
-本仓库中由 Yuhang Xie 独立编写的源码与文档采用 **MIT License**（`Copyright (c) 2025-2026 Yuhang Xie`），详见 [LICENSE](LICENSE)。第三方依赖与来源边界详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本仓库中由 Yuhang Xie 独立编写的源码与文档采用 **MIT License**（`Copyright (c) 2025-2026 Yuhang Xie`），详见 [LICENSE](LICENSE)。第三方软件、基准与工具箱边界详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

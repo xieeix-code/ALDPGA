@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README_CN.md)
 
-Official MATLAB implementation of **ALDPGA (Adam–Lévy Dynamic Plant Growth Algorithm)** accompanying the *Symmetry* article:
+Official MATLAB implementation and reproducibility package for **ALDPGA (Adam–Lévy Dynamic Plant Growth Algorithm)** accompanying the *Symmetry* article:
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
@@ -16,53 +16,96 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 - **Shaded region (Algorithm 2)**: performs population-wide exploration using global-mean offset vectors, Adam-inspired moment updates, adaptive dimension-wise candidate selection, and greedy acceptance.
 - **Cell elongation and segmented Lévy flight (Algorithm 3)**: uses a sigmoid probability schedule to transition between curvature-guided elongation and segmented Mantegna Lévy flights.
 
-## Repository Layout (Stage 1)
+## Repository Layout
+
+Folders marked `(local only)` are ignored by `.gitignore` and are neither redistributed nor committed.
 
 ```text
 ALDPGA/
+├── README.md, README_CN.md, CITATION.cff, LICENSE, THIRD_PARTY_NOTICES.md, .gitignore
+├── setup.m, demo.m
 ├── algorithms/
-│   ├── ALDPGA.m               # Published core ALDPGA optimizer (exact numerical logic)
-│   └── initialization.m       # Independent uniform box initialization
-├── tests/
-│   └── verify_aldpga.m        # Shared batch/interactive verification suite
-├── setup.m                    # Adds algorithms/ to the MATLAB path
-├── demo.m                     # Minimal standalone 10D shifted-sphere example
-├── README.md                  # English documentation (homepage)
-├── README_CN.md               # Chinese documentation
-├── CITATION.cff               # Software and article citation metadata
-├── LICENSE                    # MIT License (original code by Yuhang Xie)
-├── THIRD_PARTY_NOTICES.md     # Provenance and third-party dependency notices
-└── .gitignore                 # Ignores runtime outputs/, MAT/FIG files, and MEX binaries
+│   ├── ALDPGA.m, initialization.m            # Core optimizer & clean-room initialization
+│   └── baselines/
+│       ├── README.md                         # 9 baseline citations, sources, license status
+│       ├── register_baselines.m              # Local external baseline registration
+│       ├── validate_baselines.m              # Scalar & vector bound contract checker
+│       └── external/                         # (local only) third-party baseline .m files
+├── benchmarks/
+│   ├── CEC_SETUP.md                          # Official P. N. Suganthan download & patch guide
+│   ├── cec_input_manifest.csv                # SHA-256 manifest for 547 archived input_data TXTs
+│   ├── cec_reference_values.csv              # 180 fixed-input numerical regression references
+│   ├── cec_build_helper.m, cec_validate_helper.m
+│   ├── CEC2017/                              # CEC17_D{10,30,50,100}.m, build_mex.m, validate_cec2017.m
+│   ├── CEC2020/                              # CEC20_D{10,30,50,100}.m, build_mex.m, validate_cec2020.m
+│   ├── CEC2022/                              # CEC22_D{10,20}.m, build_mex.m, validate_cec2022.m
+│   └── engineering/                          # engineering_problems.m (8 problems), evaluate_engineering_constraints.m
+├── experiments/
+│   ├── comparison/                           # run_cec2017.m, run_cec2020.m, run_cec2022.m, run_cec_suite.m
+│   ├── engineering/                          # run_engineering.m (defaults to paper problems [1, 3, 8])
+│   └── statistics/
+│       ├── wilcoxon_friedman/                # run_wilcoxon_friedman.m (pure CSV)
+│       └── order_of_magnitude/               # run_order_of_magnitude.m (pure CSV ++/+/--/-)
+├── analysis/                                 # plot_boxplot.m, plot_engineering_results.m, export_latex_table.m
+├── results/summary/
+│   ├── cec/                                  # 5 benchmark groups × 4 metrics (20 CSVs) + manifest.csv
+│   ├── engineering/                          # 3 rebuilt paper tables + engineering_mean_ranks.csv
+│   └── statistics/                           # Reference Wilcoxon/Friedman/order CSVs + data_corrections.md
+├── tests/                                    # verify_aldpga.m, verify_stage2_stats.m, verify_engineering.m, verify_cec_and_baselines.m
+└── outputs/                                  # (local only) logs, rerun CSVs, and temporary build files
 ```
 
-## Requirements
+## Requirements and Dependencies
 
-- **MATLAB**: verified on MATLAB R2025b Update 5 (`25.2.0.3177638`, `PCWIN64`).
-- **Statistics and Machine Learning Toolbox**: required by `random('Normal', ...)` inside the local `levy` helper (`algorithms/ALDPGA.m`, lines 506–507; original published commit `059b945`, lines 497–498).
+- **MATLAB**: verified on **MATLAB R2025b Update 5** (`25.2.0.3177638`, Windows `PCWIN64`).
+- **Statistics and Machine Learning Toolbox** (required):
+  - `random('Normal', ...)` inside the local `levy` helper (`algorithms/ALDPGA.m` lines 506–507; original published `059b945` lines 497–498).
+  - `signrank`, `tiedrank`, `friedman`, `multcompare` in `run_wilcoxon_friedman.m`, and `boxplot` in `analysis/plot_boxplot.m`.
+- **Parallel Computing Toolbox** (optional): required only when passing `'UseParallel', true` to `run_engineering` or `run_cec2017`/`2020`/`2022`. Existing caller-owned pools are reused and never closed.
+- **Deep Learning Toolbox** (optional): required only if running an unmodified external `RIME.m` that calls `normr()`.
+- **Local third-party dependencies (not redistributed)**:
+  - **9 baseline algorithms** (`PGA`, `GA`, `PSO`, `DE`, `GWO`, `VO`, `TOC`, `SAO`, `RIME`): see [algorithms/baselines/README.md](algorithms/baselines/README.md).
+  - **CEC 2017/2020/2022 C++ sources & 547 `input_data/*.txt` files (53.59 MiB)**: see [benchmarks/CEC_SETUP.md](benchmarks/CEC_SETUP.md).
 
-### Verification Status
+## Quick Start (Zero External Dependencies)
 
-- **Interactive MATLAB R2025b Update 5 (`PCWIN64`)**: **PASS** (`tests/verify_aldpga.m` all assertions passed; `demo.m` completed in `0.0402 s` with `Fbest = 1.00000000004` and re-evaluation diff `0`; standalone `initialization.m` matched the historical KOA implementation bit-for-bit with identical RNG states on both scalar and row-vector bounds; commit `1e7e9bb` and commit `e43de23` produced bit-for-bit identical `Fbest`, `Xbest`, `CNVG`, and final RNG states under `rng(42, 'twister')`).
-- **Batch mode (`matlab -batch`) on this Windows host**: timed out during MATLAB startup before entering `tests/verify_aldpga.m` (status: **not run** in batch mode).
-
-## Quick Start
-
-From the repository root in MATLAB:
+All commands below run in a clean clone directly from the repository root without installing external baselines or CEC data:
 
 ```matlab
+% 1. Configure MATLAB paths
 setup
+
+% 2. Run minimal standalone ALDPGA example (10D shifted sphere, rng(42,'twister'))
 demo
-```
 
-To run the verification suite (writes logs to `outputs/verify_aldpga_log.txt`, ignored by Git):
+% 3. Run pure-CSV statistical analyses reproducing published tables
+wf  = run_wilcoxon_friedman();
+oom = run_order_of_magnitude('cec2017_100d');
 
-```matlab
+% 4. Run ALDPGA standalone on the 3 paper engineering problems (quick smoke settings)
+eng = run_engineering('NumRuns', 2, 'PopSize', 10, 'MaxIter', 10);
+
+% 5. Run all four verification suites (logs written to outputs/)
 run(fullfile('tests', 'verify_aldpga.m'))
+run(fullfile('tests', 'verify_stage2_stats.m'))
+run(fullfile('tests', 'verify_engineering.m'))
+run(fullfile('tests', 'verify_cec_and_baselines.m'))
 ```
 
-### Minimal Verification Input Specification
+### Full CEC & Multi-Algorithm Comparison Setup
 
-Both `demo.m` and `tests/verify_aldpga.m` evaluate the shifted sphere objective $f(x) = 1 + \sum_{i=1}^{10} x_i^2$ with `rng(42, 'twister')`, population size `N = 30`, dimensionality `dim = 10`, iterations `T = 50`, and box bounds `[-5, 5]`.
+1. Follow [benchmarks/CEC_SETUP.md](benchmarks/CEC_SETUP.md) to place official `cec*_func.cpp` and `input_data/` under `benchmarks/CEC2017/`, `CEC2020/`, and `CEC2022/`, compile each year by explicit path (e.g., `run(fullfile('benchmarks', 'CEC2017', 'build_mex.m'))` — never invoke bare `build_mex`), and validate with `validate_cec2017()`, `validate_cec2020()`, and `validate_cec2022()`.
+2. Follow [algorithms/baselines/README.md](algorithms/baselines/README.md) to place local baseline `.m` files in `algorithms/baselines/external/`, then run `register_baselines()` and `validate_baselines()`.
+3. Execute paper-protocol runs (`PopSize = 30`, `MaxIter = 3000`, `NumRuns = 30`, `rng(m, 'twister')`):
+   ```matlab
+   res17 = run_cec2017('Dim', 100, 'Mode', 'comparison');
+   res20 = run_cec2020('Dim', 100, 'Mode', 'comparison');
+   res22 = run_cec2022('Dim', 20,  'Mode', 'comparison');
+   resEng = run_engineering('Problems', [1, 3, 8], 'Algorithms', ...
+       {'GWO','TOC','PSO','GA','DE','RIME','SAO','VO','PGA','ALDPGA'});
+   ```
+
+All runtime logs, exported LaTeX tables, and rerun CSVs are written under `outputs/` (ignored by Git). Note that `analysis/plot_boxplot.m` and `analysis/plot_engineering_results.m` require per-run fitness values or per-iteration convergence trajectories from full runs or local MAT workspaces rather than aggregated summary CSVs.
 
 ## Function Interface
 
@@ -81,22 +124,25 @@ Both `demo.m` and `tests/verify_aldpga.m` evaluate the shifted sphere objective 
 | `Xbest` | Best decision vector found (`1 × dim`) |
 | `CNVG` | Best-so-far convergence curve across iterations (`1 × T`) |
 
-Generated logs and temporary runtime files are written to `outputs/` (created locally and ignored by Git).
+## Reproducibility Status and Verification Matrix
 
-## Reproducibility Roadmap
+| Scope | Verification Type | Environment & Result |
+|---|---|---|
+| Core `ALDPGA` & `initialization` | Interactive unit test, KOA parity, commit `1e7e9bb` vs `e43de23` parity | **PASS** (Windows `PCWIN64`, MATLAB R2025b Update 5; batch mode timed out on startup and is marked not run) |
+| CEC summary tables (5 groups, 20 CSVs, 3,600 values) | Recomputed from archived 30-run MAT workspaces + pure-CSV regression | **PASS** (`0` failures, `maxRel = 4.827e-15`; full 3,000-iteration re-run not repeated here) |
+| Engineering tables (3 paper problems, 220 values) | Rebuilt from archived 30-run MAT workspaces + 900-run objective reverse check | **PASS** (220/220 3-decimal paper match; Spring DE CSV typo corrected & guarded; see [data_corrections.md](results/summary/statistics/data_corrections.md)) |
+| Statistical tests (Wilcoxon, Holm/FDR, Friedman, post-hoc, order-of-magnitude) | Pure-CSV reproduction + MAT cross-check (`ALDPGA vs VO`) | **PASS** (`n = 29`, Friedman $p = 3.016 \times 10^{-25}$, exact table match) |
+| CEC interfaces, 547-file manifest & 180 fixed-input references | SHA-256 audit, MEX reload, fixed-input regression, empty/missing/smoke checks | **PASS** on Windows `PCWIN64` with archived `mexw64`; **Linux/macOS not tested** |
+| Ablation study | Variant/table audit | **Held locally** (not included in this release pending internal audit) |
 
-- **Stage 1 (Current)**: Standalone core `ALDPGA.m` (preserving published numerical logic), independent `initialization.m`, `setup.m`, `demo.m`, verification script, bilingual documentation, citation metadata, and licensing.
-- **Stage 2 (Planned)**: Modular benchmark reproducibility suite covering CEC2017, CEC2020, and CEC2022 main experiments, 9 baseline algorithms, statistical tests (Wilcoxon/Friedman and order-of-magnitude comparisons), 3 engineering design problems, and summary CSV tables.
-- **Ablation study**: Currently held locally pending internal audit of variant mappings and result tables.
+## Known Numerical Notes and Data Corrections
 
-## Known Numerical Notes (Preserved Published Behavior)
-
-Stage 1 intentionally preserves the exact executable numerical behavior of the published version (`059b945`) for faithful archival and reproducibility. Two edge-case behaviors are documented rather than altered in Stage 1:
-
-1. **Zero-fitness denominator in curvature calculation**: `algorithms/ALDPGA.m` line 139 (`059b945` line 111) evaluates `mean(fitness_s)/Fbest + epsilon`. When `Fbest == 0`, the division precedes adding `epsilon` and produces `NaN`/`Inf` in `Curvaure` (confirmed `NaN` on 5/5 iterations with a constant-zero objective, while `Fbest`/`Xbest`/`CNVG` stay finite due to clamping and greedy selection).
-2. **Reuse of variable `beta` before `levy`**: `beta` is initialized by dimension (`1.5`, `1.7`, or `1.9`), then reassigned to $\pm 1$ inside the light-region mitosis branch (line 236; `059b945` line 215) and the cell-elongation branch (line 408; `059b945` line 397). Because `levy(N, dim, beta)` passes 3 arguments (line 380; `059b945` line 368), the default `beta = 1.2` (`nargin < 3`) is not used; when `beta == -1` is passed, `gamma(0)` yields `sigma_u = NaN` and non-finite `Step` (observed in 20 of 26 `levy` calls during the minimal 50-iteration diagnostic run, while `CNVG` remained finite).
-
-Any future numerical fixes will be released under a separate version and benchmarked against this archived baseline.
+1. **Preserved Stage 1 published `ALDPGA.m` edge cases** (kept verbatim from commit `059b945` for faithful archival):
+   - **Zero-fitness denominator** (`algorithms/ALDPGA.m` line 139; `059b945` line 111): `mean(fitness_s)/Fbest + epsilon` divides before adding `epsilon`; on a constant-zero objective, `Curvaure` evaluates to `NaN` (5/5 iterations in diagnostic runs), while clamping and greedy selection keep `Fbest`/`Xbest`/`CNVG` finite.
+   - **`beta` variable reuse before `levy`** (lines 236, 408, 380; `059b945` lines 215, 397, 368): mitosis/elongation reassigns `beta` to $\pm 1$; because `levy(N, dim, beta)` passes 3 arguments, `nargin < 3` is false and `beta = -1` triggers `gamma(0)` yielding `sigma_u = NaN` and non-finite `Step` (observed in 20/26 `levy` calls in the 50-iteration diagnostic run while `CNVG` stayed finite).
+2. **Engineering benchmark notes**:
+   - **Tension/compression spring**: archived runs match penalty $10^6$ on 300/300 runs (`paper_1e6`) vs 132/300 for historical $10^3$ (`legacy_1e3`). The typo in the archived intermediate DE mean CSV (`0.012765288` > worst `0.012665839791039494`) is corrected to `0.012665287736626733`; see [data_corrections.md](results/summary/statistics/data_corrections.md).
+   - **Three-bar truss**: all 300 archived final solutions are feasible and match both `archive_1e101` ($10^{101}$) and `unified_1e6` ($10^6$). Both configurations are selectable. Expression order `sqrt(2)*x1^2` is preserved verbatim (rewriting as `sqrt(2)*x1*x1` introduces positive boundary residuals up to $4.441 \times 10^{-16}$ on 89/300 archived solutions, scaling to $1.972 \times 10^{70}$ under $10^{101}$).
 
 ## Citation
 
@@ -118,4 +164,4 @@ Machine-readable metadata is provided in [CITATION.cff](CITATION.cff). To cite t
 
 ## License
 
-Original software in this repository is licensed under the **MIT License** (`Copyright (c) 2025-2026 Yuhang Xie`); see [LICENSE](LICENSE). Third-party dependency and provenance boundaries are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original code and documentation authored by Yuhang Xie in this repository are licensed under the **MIT License** (`Copyright (c) 2025-2026 Yuhang Xie`); see [LICENSE](LICENSE). Third-party software, benchmark, and toolbox boundaries are detailed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
