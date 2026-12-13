@@ -13,6 +13,15 @@ outputs/
 *.log
 *.tmp
 
+# Local-only third-party baselines and CEC benchmark sources/data (not redistributed)
+algorithms/baselines/external/
+benchmarks/CEC2017/input_data/
+benchmarks/CEC2020/input_data/
+benchmarks/CEC2022/input_data/
+benchmarks/CEC*/cec*_func.cpp
+benchmarks/CEC*/cec*_func.c
+benchmarks/CEC*/license.txt
+
 # OS and shortcut files
 *.lnk
 desktop.ini
