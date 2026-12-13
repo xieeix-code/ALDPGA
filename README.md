@@ -20,6 +20,24 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 
 <img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
 
+## Main Experimental Results
+
+### Main Figures
+
+- **CEC2017 (100-D) convergence curves** across 12 representative functions ($F_1, F_3, F_5, F_7, F_9, F_{12}, F_{14}, F_{16}, F_{18}, F_{21}, F_{23}, F_{30}$):
+
+<img src="figure/maintext_cc2.png" style="zoom:100%;" alt="maintext_cc2.png" />
+
+- **CEC2017 (100-D) stability boxplots** across 30 independent runs on the same 12 representative functions:
+
+<img src="figure/maintext_a2.png" style="zoom:100%;" alt="maintext_a2.png" />
+
+### Main Table
+
+- **Table 5 — CEC2020 (100-D) benchmark comparison** (ALDPGA ranks first on 9 of 10 functions):
+
+<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
+
 ## Repository Layout
 
 Folders marked `(local only)` are ignored by `.gitignore` and are neither redistributed nor committed.
@@ -27,6 +45,7 @@ Folders marked `(local only)` are ignored by `.gitignore` and are neither redist
 ```text
 ALDPGA/
 ├── README.md, README_CN.md, ALDPGA.png, CITATION.cff, LICENSE, THIRD_PARTY_NOTICES.md, .gitignore
+├── figure/                                   # Published paper figures & tables
 ├── setup.m, demo.m
 ├── algorithms/
 │   ├── ALDPGA.m, initialization.m            # Core optimizer & clean-room initialization

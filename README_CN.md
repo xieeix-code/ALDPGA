@@ -20,6 +20,24 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 
 <img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
 
+## 主要实验结果
+
+### 主图展示
+
+- **CEC2017（100 维）代表性函数收敛曲线**（$F_1, F_3, F_5, F_7, F_9, F_{12}, F_{14}, F_{16}, F_{18}, F_{21}, F_{23}, F_{30}$）：
+
+<img src="figure/maintext_cc2.png" style="zoom:100%;" alt="maintext_cc2.png" />
+
+- **CEC2017（100 维）30 次独立运行稳定性箱线图**（对应上述 12 个代表性函数）：
+
+<img src="figure/maintext_a2.png" style="zoom:100%;" alt="maintext_a2.png" />
+
+### 主表展示
+
+- **Table 5 — CEC2020（100 维）10 种算法对比结果**（ALDPGA 在 10 个测试函数中的 9 个取得第 1 名）：
+
+<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
+
 ## 仓库结构
 
 标为`（仅本地）`的目录与文件已纳入 `.gitignore`，本仓库不直接再分发，也不会提交入库。
@@ -27,6 +45,7 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 ```text
 ALDPGA/
 ├── README.md、README_CN.md、ALDPGA.png、CITATION.cff、LICENSE、THIRD_PARTY_NOTICES.md、.gitignore
+├── figure/                                   # 正式论文图表截图
 ├── setup.m、demo.m
 ├── algorithms/
 │   ├── ALDPGA.m、initialization.m            # 核心主函数与独立初始化函数
