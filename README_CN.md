@@ -6,6 +6,10 @@
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
+## 研究海报
+
+<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
+
 ## 算法简介
 
 ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项协同改进：
@@ -28,10 +32,6 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
     </td>
   </tr>
 </table>
-
-## 研究海报
-
-<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
 
 ## 主要实验结果
 

@@ -6,6 +6,10 @@ Official MATLAB implementation and reproducibility package for **ALDPGA (Adam–
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
+## Research Poster
+
+<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
+
 ## Overview
 
 ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanisms across its dual-region population structure:
@@ -28,10 +32,6 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
     </td>
   </tr>
 </table>
-
-## Research Poster
-
-<img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
 
 ## Main Experimental Results
 
