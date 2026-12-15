@@ -6,8 +6,6 @@ Official MATLAB implementation and reproducibility package for **ALDPGA (Adam–
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
-<img src="https://github.com/user-attachments/assets/e646f626-30ca-484c-81bf-534dd307e311" style="zoom:100%;" alt="ALDPGA Flow Diagram" />
-
 ## Overview
 
 ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanisms across its dual-region population structure:
@@ -16,9 +14,20 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 - **Shaded region (Algorithm 2)**: performs population-wide exploration using global-mean offset vectors, Adam-inspired moment updates, adaptive dimension-wise candidate selection, and greedy acceptance.
 - **Cell elongation and segmented Lévy flight (Algorithm 3)**: uses a sigmoid probability schedule to transition between curvature-guided elongation and segmented Mantegna Lévy flights.
 
-<img src="figure/cell2.png" style="zoom:100%;" alt="cell2.png" />
-
-**Dual-region cell growth mechanism**: illustrates light-region mitosis and offspring selection alongside shaded-region global exploration and candidate replacement.
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <b>Dual-region cell growth mechanism</b>: illustrates light-region mitosis and offspring selection alongside shaded-region global exploration and candidate replacement.
+      <br /><br />
+      <img src="figure/cell2.png" width="100%" style="zoom:100%;" alt="cell2.png" />
+    </td>
+    <td align="center" valign="top" width="50%">
+      <b>ALDPGA algorithm flowchart</b>: overall workflow covering light-region updates, shaded-region Adam-guided search, cell elongation / Lévy flight switching, and population updates.
+      <br /><br />
+      <img src="figure/Flow_Diagram.png" width="100%" style="zoom:100%;" alt="Flow_Diagram.png" />
+    </td>
+  </tr>
+</table>
 
 ## Research Poster
 
@@ -30,15 +39,15 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="figure/cc2017_all30.png" width="380" style="zoom:100%;" alt="cc2017_all30.png" />
-      <br />
+    <td align="center" valign="top" width="50%">
       <b>CEC2017 (100-D) convergence curves</b> across 28 functions (F3–F30), comparing ALDPGA against 9 baseline optimizers.
+      <br /><br />
+      <img src="figure/cc2017_all30.png" width="380" style="zoom:100%;" alt="cc2017_all30.png" />
     </td>
-    <td align="center" width="50%">
-      <img src="figure/stab2017_all30.png" width="380" style="zoom:100%;" alt="stab2017_all30.png" />
-      <br />
+    <td align="center" valign="top" width="50%">
       <b>CEC2017 (100-D) stability boxplots</b> across 30 independent runs on the same 28 functions (F3–F30).
+      <br /><br />
+      <img src="figure/stab2017_all30.png" width="380" style="zoom:100%;" alt="stab2017_all30.png" />
     </td>
   </tr>
 </table>
@@ -47,9 +56,9 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 
 ### Main Table
 
-<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
-
 **Table 5 — CEC2020 (100-D) benchmark comparison**: running results (`Mean` and `Std`) of 10 algorithms; ALDPGA ranks first on 9 of 10 functions.
+
+<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
 
 ## Repository Layout
 

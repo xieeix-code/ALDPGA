@@ -6,8 +6,6 @@
 
 > Yuhang Xie, Wei Li, Bin Qin, and Shang Gao, "An Enhanced Plant Growth Algorithm with Adam Learning, Lévy Flight, and Dynamic Stage Control," *Symmetry*, vol. 18, no. 1, art. 64, 2026. DOI: [10.3390/sym18010064](https://doi.org/10.3390/sym18010064)
 
-<img src="https://github.com/user-attachments/assets/e646f626-30ca-484c-81bf-534dd307e311" style="zoom:100%;" alt="ALDPGA 流程图" />
-
 ## 算法简介
 
 ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项协同改进：
@@ -16,9 +14,20 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 - **阴影区（Algorithm 2）**：基于全局种群均值偏移方向与 Adam 矩估计更新引导点，配合自适应逐维候选选择与贪心接受机制强化全局探索。
 - **细胞伸长与分段 Lévy 飞行阶段（Algorithm 3）**：通过 Sigmoid 概率函数在曲率引导的细胞伸长与分段 Mantegna Lévy 飞行之间动态切换。
 
-<img src="figure/cell2.png" style="zoom:100%;" alt="cell2.png" />
-
-**双区细胞生长更新机制示意图**：展示光照区有丝分裂与子代择优保留、阴影区全局探索与候选替换的协同过程。
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <b>双区细胞生长更新机制示意图</b>：展示光照区有丝分裂与子代择优保留、阴影区全局探索与候选替换的协同过程。
+      <br /><br />
+      <img src="figure/cell2.png" width="100%" style="zoom:100%;" alt="cell2.png" />
+    </td>
+    <td align="center" valign="top" width="50%">
+      <b>ALDPGA 算法流程图</b>：展示光照区更新、阴影区 Adam 引导搜索、细胞伸长与 Lévy 飞行切换及种群更新的完整执行流程。
+      <br /><br />
+      <img src="figure/Flow_Diagram.png" width="100%" style="zoom:100%;" alt="Flow_Diagram.png" />
+    </td>
+  </tr>
+</table>
 
 ## 研究海报
 
@@ -30,15 +39,15 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="figure/cc2017_all30.png" width="380" style="zoom:100%;" alt="cc2017_all30.png" />
-      <br />
+    <td align="center" valign="top" width="50%">
       <b>CEC2017（100 维）收敛曲线</b>：覆盖 F3–F30 共 28 个测试函数上 ALDPGA 与 9 种基线算法的平均最优收敛过程。
+      <br /><br />
+      <img src="figure/cc2017_all30.png" width="380" style="zoom:100%;" alt="cc2017_all30.png" />
     </td>
-    <td align="center" width="50%">
-      <img src="figure/stab2017_all30.png" width="380" style="zoom:100%;" alt="stab2017_all30.png" />
-      <br />
+    <td align="center" valign="top" width="50%">
       <b>CEC2017（100 维）稳定性箱线图</b>：对应 F3–F30 共 28 个测试函数 30 次独立运行的适应度分布。
+      <br /><br />
+      <img src="figure/stab2017_all30.png" width="380" style="zoom:100%;" alt="stab2017_all30.png" />
     </td>
   </tr>
 </table>
@@ -47,9 +56,9 @@ ALDPGA 在原植物生长算法（PGA）双区种群框架基础上引入三项�
 
 ### 主表展示
 
-<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
-
 **Table 5 — CEC2020（100 维）10 种算法对比结果**：展示各算法的均值（`Mean`）与标准差（`Std`），ALDPGA 在 10 个测试函数中的 9 个取得第 1 名。
+
+<img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
 
 ## 仓库结构
 
