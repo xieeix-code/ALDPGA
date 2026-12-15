@@ -16,6 +16,10 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 - **Shaded region (Algorithm 2)**: performs population-wide exploration using global-mean offset vectors, Adam-inspired moment updates, adaptive dimension-wise candidate selection, and greedy acceptance.
 - **Cell elongation and segmented Lévy flight (Algorithm 3)**: uses a sigmoid probability schedule to transition between curvature-guided elongation and segmented Mantegna Lévy flights.
 
+<img src="figure/cell2.png" style="zoom:100%;" alt="cell2.png" />
+
+**Dual-region cell growth mechanism**: illustrates light-region mitosis and offspring selection alongside shaded-region global exploration and candidate replacement.
+
 ## Research Poster
 
 <img src="ALDPGA.png" style="zoom:100%;" alt="ALDPGA.png" />
@@ -24,19 +28,28 @@ ALDPGA extends the Plant Growth Algorithm (PGA) with three coordinated mechanism
 
 ### Main Figures
 
-- **CEC2017 (100-D) convergence curves** across 12 representative functions ($F_1, F_3, F_5, F_7, F_9, F_{12}, F_{14}, F_{16}, F_{18}, F_{21}, F_{23}, F_{30}$):
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="figure/cc2017_all30.png" width="380" style="zoom:100%;" alt="cc2017_all30.png" />
+      <br />
+      <b>CEC2017 (100-D) convergence curves</b> across 28 functions (F3–F30), comparing ALDPGA against 9 baseline optimizers.
+    </td>
+    <td align="center" width="50%">
+      <img src="figure/stab2017_all30.png" width="380" style="zoom:100%;" alt="stab2017_all30.png" />
+      <br />
+      <b>CEC2017 (100-D) stability boxplots</b> across 30 independent runs on the same 28 functions (F3–F30).
+    </td>
+  </tr>
+</table>
 
-<img src="figure/maintext_cc2.png" style="zoom:100%;" alt="maintext_cc2.png" />
-
-- **CEC2017 (100-D) stability boxplots** across 30 independent runs on the same 12 representative functions:
-
-<img src="figure/maintext_a2.png" style="zoom:100%;" alt="maintext_a2.png" />
+---
 
 ### Main Table
 
-- **Table 5 — CEC2020 (100-D) benchmark comparison** (ALDPGA ranks first on 9 of 10 functions):
-
 <img src="figure/Table_05_p25.png" style="zoom:100%;" alt="Table_05_p25.png" />
+
+**Table 5 — CEC2020 (100-D) benchmark comparison**: running results (`Mean` and `Std`) of 10 algorithms; ALDPGA ranks first on 9 of 10 functions.
 
 ## Repository Layout
 
